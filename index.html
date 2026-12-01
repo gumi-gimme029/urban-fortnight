@@ -28,6 +28,10 @@ input[type=text],input[type=number],select{background:var(--bg);border:1px solid
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .presets button{font-size:12px;padding:3px 8px}
 table{border-collapse:collapse;width:100%;min-width:400px;table-layout:fixed}
+table#notes th:first-child,table#notes td:first-child{width:20px}
+table#notes th:nth-last-child(3),table#notes td:nth-last-child(3){width:58px}
+table#notes th:nth-last-child(2),table#notes td:nth-last-child(2){width:24px}
+table#notes th:last-child,table#notes td:last-child{width:84px}
 th{font-weight:normal;padding:2px 0;text-align:center}
 th img{height:18px;max-width:100%;object-fit:contain;display:block;margin:0 auto}
 th .t{font-size:10px;color:var(--sub);display:block}
@@ -35,17 +39,13 @@ td{padding:2px 1px;text-align:center}
 td input[type=number]{width:100%;min-width:20px;font-size:11px;-moz-appearance:textfield;appearance:textfield;padding:2px 0;text-align:center}
 td input[type=number]::-webkit-outer-spin-button,td input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 td.idx{font-size:10px;color:var(--sub)}
+tr.rootrow td{background:rgba(127,127,127,.12)}
+tr.rootrow td:first-child{font-size:11px;color:var(--sub);text-align:center}
 td.x{white-space:nowrap}
 td.x button{padding:0 3px;font-size:12px}
 .pi{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--line)}
 .pi.on{background:rgba(242,121,147,.18)}
-.pi .pnum{min-width:24px}
-.pi .rg{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:1px;margin-top:2px}
-.pi .rg label{display:flex;flex-direction:column;align-items:center;width:30px;font-size:9px;color:var(--sub)}
-.pi .rg label img,.pi .rg label svg{height:14px;max-width:100%;object-fit:contain;display:block}
-.pi.rootrow{background:rgba(127,127,127,.12)}
-.pi .rg input{width:100%;font-size:11px;text-align:center;padding:2px 0;background:var(--bg);border:1px solid var(--line);border-radius:6px;-moz-appearance:textfield;appearance:textfield}
-.pi .rg input::-webkit-outer-spin-button,.pi .rg input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pi input.pn{width:90px}
 .pi small{color:var(--sub);font-size:11px}
 .pi button{padding:1px 6px;font-size:12px}
 td.r{font-size:11px;white-space:nowrap;text-align:left;padding-left:6px;color:var(--sub)}
@@ -74,13 +74,29 @@ svg text{font-family:inherit}
   <div class="row presets" id="presets"></div>
 
   <h2>音（各次元の個数。ハーモニムなしの組成）</h2>
-  <div id="notes"></div>
-  <div class="row" id="rootShift" style="margin-top:6px"><small class="hint" style="margin:0">根音を動かす</small><span class="dsel"></span><button data-rs="-1" title="選んだ次元を−1">−</button><button data-rs="1" title="選んだ次元を＋1">＋</button><span class="hint" style="margin:0">（1D=8度・2D=5度・3D=長3度…）</span></div>
+  <table id="notes"></table>
   <div class="row" style="margin-top:6px">
     <button id="addRow">＋ 音を追加</button>
     <input type="text" id="addText" placeholder="例: 2D 3D   /   -4D   /   3D^2" style="flex:1;min-width:140px">
   </div>
   <div class="hint">書式：nD（n=1〜13）、-nD（逆向き）、nD^n（べき乗）、空白区切りで積み重ね。<br>例：2D 3D ／ -4D ／ 3D^2。Enter で追加。</div>
+
+  <h2>コードの種類（純正律で配置）</h2>
+  <div class="row"><label class="chk" title="押したコードを現在の根音で進行リストに追加します"><input type="checkbox" id="ctAdd">進行に追加</label><label class="chk"><input type="checkbox" id="ctSnd" checked>試聴</label></div>
+  <div id="ctypes" class="row" style="gap:4px;margin-top:6px"></div>
+  <div class="hint" id="ctInfo">ボタンで現在の根音の上にそのコードを置きます（7度は 7/4 ではなく 9/5・15/8 の純正律、「7(4:5:6:7)」だけ 7/4）。</div>
+
+  <h2>コード名から作る（2D〜6D）</h2>
+  <div class="row">
+    <input type="text" id="cName" value="C" style="width:110px" placeholder="例: Am7">
+    <button id="cApply">和音に反映</button><button id="cAdd">進行に追加</button>
+  </div>
+  <div class="row"><label class="chk" title="オン：倍音列の比率（7th=7/4、増4度/減5度=7/5、11th=11/4、13th=13/4）。オフ：5リミットの純正律(9/5、45/32など)"><input type="checkbox" id="cHarm" checked>倍音列の比率で表す（7/4・7/5・11/4・13/4）</label></div>
+  <div class="row" id="cTypes" style="gap:4px"></div>
+  <div class="row" id="cParts" style="gap:4px"><span class="hint">足す：</span></div>
+  <textarea id="cSeq" rows="2" style="width:100%;margin-top:6px;font-size:12px" spellcheck="false" placeholder="進行をコード名で: C Am7 | F G7 | C =">C Am7 | F G7 | C =</textarea>
+  <div class="row"><button id="cSeqBtn">この進行に変換</button><label>1和音の拍 <select id="cBeats"><option>1</option><option selected>2</option><option>4</option></select></label><span class="hint" id="cMsg"></span></div>
+  <div class="hint">「足す」のボタンは今のコード名の末尾に付け足します（例: C7 → C7no5）。Chord Player 表記に対応（m dim aug sus2/4 ø 5 6 7 M7 9 11 13 add no テンション b5 #5 b9 #9 #11 b13 /ベース など）。各音は比率で定義し、素因数分解して 1D〜6D に厳密に分解します。根音は C からの純正律の位置に置きます。調号・↑↓は未対応。</div>
 
   <h2>コード進行（和音を並べて再生）</h2>
   <div class="row">
@@ -91,11 +107,8 @@ svg text{font-family:inherit}
   <div class="row" style="margin-top:6px">
     <button class="primary" id="pPlay">▶ 進行を再生</button><button id="pStop">■ 停止</button><span class="hint" id="pStat"></span>
   </div>
-  <div class="row presets" id="progShift" style="margin:6px 0 2px">
-    <small class="hint" style="margin:0">進行全体の根音</small>
-    <span class="dsel"></span><button data-ps="s:-1" title="選んだ次元を−1">−</button><button data-ps="s:1" title="選んだ次元を＋1">＋</button>
-  </div>
   <div id="prog"></div>
+  <div class="row presets" id="progPresets" style="margin-top:6px"></div>
   <div class="hint">和音ごとの「根」行で根音を動かせます（例：IV＝1D 1個・2D −1個＝4/3）。再生中は各和音が図に表示されます。</div>
 
   <h2>表示</h2>
@@ -166,6 +179,7 @@ const S = {
   score:[1,1,1,0,0,0,0,0,0,0,0,0,0]
 };
 const PRESETS = {
+  '0D〜13D（各1つ）': [[0,0,0,0,0,0,0],[1,0,0,0,0,0,0],[0,1,0,0,0,0,0],[0,0,1,0,0,0,0],[0,0,0,1,0,0,0],[0,0,0,0,1,0,0],[0,0,0,0,0,1,0],[0,0,0,0,0,0,1],[0,0,0,0,0,0,0,1],[0,0,0,0,0,0,0,0,1],[0,0,0,0,0,0,0,0,0,1],[0,0,0,0,0,0,0,0,0,0,1],[0,0,0,0,0,0,0,0,0,0,0,1],[0,0,0,0,0,0,0,0,0,0,0,0,1]],
   '長三和音': [[0,0,0,0,0,0,0],[0,0,1,0,0,0,0],[0,1,0,0,0,0,0]],
   '短三和音': [[0,0,0,0,0,0,0],[0,1,-1,0,0,0,0],[0,1,0,0,0,0,0]],
   '長七':     [[0,0,0,0,0,0,0],[0,0,1,0,0,0,0],[0,1,0,0,0,0,0],[0,1,1,0,0,0,0]],
@@ -196,6 +210,16 @@ function vecLabel(v){
   const parts=[];
   v.forEach((a,i)=>{ if(a) parts.push((a<0?'−':'')+DIMS[i].name+(Math.abs(a)>1?'^'+Math.abs(a):'')); });
   return parts.length?parts.join(' '):'unison';
+}
+// 比率から求める音程名（オクターブを畳んだ比で判定。近似は使わない）
+const IVN={'1/1':'P1','16/15':'m2','9/8':'M2','6/5':'m3','5/4':'P3','4/3':'P4','45/32':'A4','64/45':'d5','3/2':'P5','8/5':'m6','5/3':'M6','9/5':'m7','15/8':'M7','7/4':'z7','11/8':'1o11','13/8':'c3o6','17/16':'cc17o2'};
+function ivName(v){
+  let [n,d]=ratioOf(v), o=0;
+  while(n>=2n*d){ d*=2n; o++; } while(n<d){ n*=2n; o--; }
+  let g=n,h=d; while(h){[g,h]=[h,g%h]} n/=g; d/=g;
+  const b=IVN[n+'/'+d]; if(!b) return '';
+  if(b==='P1'&&o===1) return 'P8';
+  return b+(o>0?'+'+o+'oct':o<0?o+'oct':'');
 }
 const NN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 function keyInfo(freq){
@@ -276,11 +300,11 @@ function drawSVG(){
   const node = n => ({cx: latX0+40+(n.x-xmin)*46, cy: Y(n.p)});
 
   const o=[];
-  if(!(PV&&PV.noRoot)) o.push(`<rect width="${Wtot}" height="${H}" fill="${P.bg}"/>`);
+  o.push(`<rect width="${Wtot}" height="${H}" fill="${P.bg}"/>`);
   // スコア線（各次元の等間隔グリッド）
   const lo=pmin-margin/u-.2, hi=pmax+margin/u+.2;
   DIMS.forEach((m,i)=>{
-    if(!S.score[i]||(PV&&PV.noRoot)) return;
+    if(!S.score[i]) return;
     const kmin=Math.ceil(lo/m.log), kmax=Math.floor(hi/m.log);
     for(let k=kmin;k<=kmax;k++){
       if(k===0) continue;
@@ -288,7 +312,7 @@ function drawSVG(){
       o.push(`<line x1="0" x2="${Wtot}" y1="${y}" y2="${y}" stroke="${P.col[i]}" stroke-opacity="${P.grid}" stroke-width="${i===0?2:1.5}"/>`);
     }
   });
-  if(!(PV&&PV.noRoot)) o.push(`<line x1="0" x2="${Wtot}" y1="${Y(0)}" y2="${Y(0)}" stroke="${P.root}" stroke-width="2"/>`);
+  o.push(`<line x1="0" x2="${Wtot}" y1="${Y(0)}" y2="${Y(0)}" stroke="${P.root}" stroke-width="2"/>`);
 
   // 鍵盤（12平均律）
   if(showKey){
@@ -452,11 +476,11 @@ function drawSVG(){
   // ラベル
   if(showLbl){
     const lx = showBar ? barRight+120 : (showLat? latX0+latW+10 : 80);
-    notes.forEach(n=>{
+    notes.filter(n=>!n.mute).forEach(n=>{
       const y=Y(n.p), f=fund*Math.pow(2,n.p), k=keyInfo(f);
       const cs=(k.cents>=0?'+':'')+k.cents.toFixed(1)+'¢';
       const halo=`stroke="${P.bg}" stroke-width="4" paint-order="stroke" stroke-linejoin="round"`;
-      o.push(`<text x="${lx}" y="${y+4}" font-size="13" fill="${P.text}" ${halo}><tspan font-weight="700">${ratioText(n.v)}</tspan><tspan dx="8" fill="${P.sub}" font-size="12">${f.toFixed(2)} Hz</tspan><tspan dx="8" fill="${P.sub}" font-size="11">≈${k.name} ${cs}</tspan><tspan dx="8" fill="${P.sub}" font-size="10">${vecLabel(n.v)}</tspan>${n.mute?`<tspan dx="8" fill="${P.sub}" font-size="10">（鳴らさない）</tspan>`:''}</text>`);
+      o.push(`<text x="${lx}" y="${y+4}" font-size="13" fill="${P.text}" ${halo}><tspan font-weight="700">${ratioText(n.v)}</tspan><tspan dx="8" fill="${P.sub}" font-size="12">${f.toFixed(2)} Hz</tspan>${(ivName(n.v)&&ivName(n.v)!==vecLabel(n.v)&&!(ivName(n.v)==='P1'))?`<tspan dx="8" fill="${P.sub}" font-size="11">${ivName(n.v)}</tspan>`:''}<tspan dx="8" fill="${P.sub}" font-size="10">${vecLabel(n.v)}</tspan>${n.mute?`<tspan dx="8" fill="${P.sub}" font-size="10">（鳴らさない）</tspan>`:''}</text>`);
     });
   }
 
@@ -482,41 +506,24 @@ function drawSVG(){
   });
   if(S.root.some(a=>a)||PV) o.push(`<text x="${bx}" y="26" font-size="12" fill="${P.sub}">根音 ${ratioText(S.root)}（${fund.toFixed(2)} Hz）${vecLabel(S.root)}</text>`);
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${Wtot}" height="${H}" viewBox="0 0 ${Wtot} ${H}">${o.join('')}</svg>`;
-  return {svg,Wtot,H,fund,y0:Y(0),u};
+  return {svg,Wtot,H,fund};
 }
 let progActive=-1;
 function render(){
   const P=PAL[S.theme];
   let r, svg;
   if($('vProg').checked && S.prog.length){
-    const sr=S.root, sn=S.notes, parts=[]; let X=0, Hm=0; const pos=true;
-    // 編集中の和音を先頭に並べる（再生中は進行だけ）
-    const items=S.prog.map((c,i)=>({c,i}));
-    if(!progPlaying) items.unshift({c:{name:'',root:S.root,notes:S.notes},i:-2});
-    items.forEach((it,n)=>{
-      const c=it.c; S.root=c.root; S.notes=c.notes; PV={key:n===0&&vKey.checked,noRoot:pos};
-      const d=drawSVG(); parts.push({d,c,i:it.i,X,rp:pitchOf(c.root)}); X+=d.Wtot;
+    const sr=S.root, sn=S.notes, parts=[]; let X=0, Hm=0;
+    S.prog.forEach((c,i)=>{
+      S.root=c.root; S.notes=c.notes; PV={key:i===0&&vKey.checked};
+      const d=drawSVG(); parts.push({d,c,i,X}); X+=d.Wtot; Hm=Math.max(Hm,d.H);
     });
     S.root=sr; S.notes=sn; PV=null;
-    // 根音の高さ（基準音からの音高）に合わせて、各和音の図を上下にずらす
-    const C=pos?Math.max(...parts.map(p=>p.rp*p.d.u+p.d.y0)):0;
-    parts.forEach(p=>{ p.dy=pos?C-p.rp*p.d.u-p.d.y0:0; Hm=Math.max(Hm,p.dy+p.d.H); });
-    const body=parts.map(p=>`<g transform="translate(${p.X},${p.dy})">${p.d.svg.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</g>`
+    const body=parts.map(p=>`<svg x="${p.X}" y="0" width="${p.d.Wtot}" height="${p.d.H}" viewBox="0 0 ${p.d.Wtot} ${p.d.H}">${p.d.svg.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg>`
       +`<line x1="${p.X}" x2="${p.X}" y1="0" y2="${Hm}" stroke="${P.sub}" stroke-opacity=".5" stroke-dasharray="4 4"/>`
-      +`<text x="${p.X+(p===parts[0]&&vKey.checked?100:16)}" y="${Hm-14}" font-size="18" font-weight="700" fill="${P.sub}">${p.i===-2?'編集中':(p.i+1)+'.'+(p.c.name?' '+p.c.name.replace(/[<&]/g,''):'')}</text>`
+      +`<text x="${p.X+(p===parts[0]&&vKey.checked?100:16)}" y="${Hm-14}" font-size="18" font-weight="700" fill="${P.sub}">${p.i+1}. ${p.c.name.replace(/[<&]/g,'')}</text>`
       +(p.i===progActive?`<rect x="${p.X+2}" y="2" width="${p.d.Wtot-4}" height="${Hm-4}" fill="none" stroke="#f27993" stroke-width="4" rx="8"/>`:'')).join('');
-    let fl='';
-    if(pos){
-      const u=parts[0].d.u, g=[];
-      DIMS.forEach((m,i)=>{
-        if(!S.score[i]) return;
-        const kmin=Math.ceil(((C-Hm)/u)/m.log), kmax=Math.floor((C/u)/m.log);
-        for(let k=kmin;k<=kmax;k++){ if(k===0) continue; const y=C-k*m.log*u;
-          g.push(`<line x1="0" x2="${X}" y1="${y}" y2="${y}" stroke="${P.col[i]}" stroke-opacity="${P.grid}" stroke-width="${i===0?2:1.5}"/>`); }
-      });
-      fl=g.join('')+`<line x1="0" x2="${X}" y1="${C}" y2="${C}" stroke="${P.root}" stroke-width="2"/><text x="${X-8}" y="${C-6}" font-size="13" text-anchor="end" fill="${P.sub}">基音 1/1</text>`;
-    }
-    svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${X}" height="${Hm}" viewBox="0 0 ${X} ${Hm}"><rect width="${X}" height="${Hm}" fill="${P.bg}"/>${fl}${body}</svg>`;
+    svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${X}" height="${Hm}" viewBox="0 0 ${X} ${Hm}"><rect width="${X}" height="${Hm}" fill="${P.bg}"/>${body}</svg>`;
     r=drawSVG();
   } else { r=drawSVG(); svg=r.svg; }
   lastSVG=svg;
@@ -563,30 +570,39 @@ function dimIcon(i){
   const c=PAL[S.theme].col[i], n=i+1;
   return `<svg width="28" height="20" viewBox="0 0 28 20"><path d="M7,2 L26,2 L21,18 L2,18 Z" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/><text x="14" y="14" font-size="${n>9?10:12}" font-weight="700" text-anchor="middle" fill="${c}">${n}</text></svg>`;
 }
-function gridHTML(vals,attr){
-  return vals.map((a,i)=>{
-    const m=DIMS[i], ico=i<=5?`<img src="${SYM[S.theme][i+1]}" alt="">`:dimIcon(i);
-    return `<label title="${m.name} = ${m.n}/${m.d}">${ico}<span>${i+1}D</span><input type="number" step="1" value="${a}" ${attr} data-i="${i}"></label>`;
-  }).join('');
-}
 function buildNotesTable(){
   const t=$('notes');
-  let h=`<div class="pi rootrow" data-row="root"><b class="pnum" title="和音の根音の位置（基準音から）">根</b> <small><span class="rt">${ratioText(S.root)}</span></small><div class="rg">${gridHTML(S.root,'data-root="1"')}</div></div>`;
+  let h='<tr><th></th>';
+  DIMS.forEach((m,i)=>{
+    const ico = i<=5 ? `<img src="${SYM[S.theme][i+1]}" alt="">` : dimIcon(i);
+    h+=`<th title="${m.name} = ${m.n}/${m.d}">${ico}<span class="t">${i+1}D</span></th>`;
+  });
+  h+='<th></th><th title="チェックを外すと鳴らさない音（横線が破線）">♪</th><th></th></tr>';
+  // 根音行（基準音に対する和音の根音の位置。進行で根音を動かすときに使う）
+  h+=`<tr class="rootrow" data-row="root"><td title="和音の根音の位置（基準音から）">根</td>`;
+  S.root.forEach((a,i)=>{ h+=`<td><input type="number" step="1" value="${a}" data-root="${i}"></td>`; });
+  h+=`<td class="r"><b>${ratioText(S.root)}</b></td><td></td><td class="x"><button data-rup="1" title="根音を1オクターブ上へ(1D+1)">↑</button><button data-rup="-1" title="根音を1オクターブ下へ(1D−1)">↓</button><button data-r5="1" title="根音を完全5度上へ(2D+1)">5↑</button><button data-r5="-1" title="根音を完全5度下へ(2D−1)">5↓</button></td></tr>`;
   S.notes.forEach((nt,r)=>{
-    h+=`<div class="pi" data-row="${r}"><b class="pnum">${r+1}.</b> <small><span class="rt">${ratioText(nt.v)}</span></small> <label class="chk" title="チェックを外すと鳴らさない音（横線が破線）"><input type="checkbox" data-snd="${r}" ${nt.m?'':'checked'}>鳴らす</label> <button data-up="${r}" title="上へ">↑</button><button data-dn="${r}" title="下へ">↓</button><button data-del="${r}" title="削除">✕</button><div class="rg">${gridHTML(nt.v,`data-r="${r}"`)}</div></div>`;
+    const v=nt.v;
+    h+=`<tr data-row="${r}"><td class="idx">${r+1}</td>`;
+    v.forEach((a,i)=>{ h+=`<td><input type="number" step="1" value="${a}" data-r="${r}" data-i="${i}"></td>`; });
+    h+=`<td class="r"><b>${ratioText(v)}</b></td><td><input type="checkbox" data-snd="${r}" ${nt.m?'':'checked'} title="鳴らす"></td><td class="x"><button data-up="${r}" title="上へ">↑</button><button data-dn="${r}" title="下へ">↓</button><button data-del="${r}" title="削除">✕</button></td></tr>`;
   });
   t.innerHTML=h;
   t.querySelectorAll('input[data-r]').forEach(inp=>inp.addEventListener('input',e=>{
     const r=+e.target.dataset.r,i=+e.target.dataset.i;
     S.notes[r].v[i]=Math.round(+e.target.value)||0;
-    const cell=t.querySelector(`.pi[data-row="${r}"] .rt`); if(cell) cell.textContent=ratioText(S.notes[r].v);
+    const cell=t.querySelector(`tr[data-row="${r}"] td.r b`); if(cell) cell.textContent=ratioText(S.notes[r].v);
     render();
   }));
   t.querySelectorAll('input[data-root]').forEach(inp=>inp.addEventListener('input',e=>{
-    S.root[+e.target.dataset.i]=Math.round(+e.target.value)||0;
-    const cell=t.querySelector('.pi[data-row="root"] .rt'); if(cell) cell.textContent=ratioText(S.root);
+    S.root[+e.target.dataset.root]=Math.round(+e.target.value)||0;
+    const cell=t.querySelector('tr[data-row="root"] td.r b'); if(cell) cell.textContent=ratioText(S.root);
     render();
   }));
+  const rmove=(d,s)=>{ S.root[d]+=s; buildNotesTable(); render(); };
+  t.querySelectorAll('[data-rup]').forEach(b=>b.addEventListener('click',e=>rmove(1,+e.currentTarget.dataset.rup)));
+  t.querySelectorAll('[data-r5]').forEach(b=>b.addEventListener('click',e=>rmove(2,+e.currentTarget.dataset.r5)));
   t.querySelectorAll('[data-snd]').forEach(c=>c.addEventListener('change',e=>{S.notes[+e.target.dataset.snd].m=!e.target.checked;render();}));
   const mv=(r,d)=>{ const k=r+d; if(k<0||k>=S.notes.length) return; [S.notes[r],S.notes[k]]=[S.notes[k],S.notes[r]]; buildNotesTable(); render(); };
   t.querySelectorAll('[data-up]').forEach(b=>b.addEventListener('click',e=>mv(+e.currentTarget.dataset.up,-1)));
@@ -690,12 +706,128 @@ $('play').onclick=()=>{
   scheduleChord(S.root,S.notes,ac.currentTime,2.4);
 };
 
+
+/* ---------- コード名 → 2D〜6D の組成 ---------- */
+const nrm=s=>s.normalize("NFKC").replace(/♯/g,"#").replace(/♭/g,"b").replace(/[−–—‐]/g,"-");
+const LET={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const pick=(s,j,l)=>l.find(n=>s.startsWith(n,j))||null;
+const ADDT={"2":[2,"9"],"4":[5,"11"],"6":[9,"13"],"9":[14,"9"],"11":[17,"11"],"13":[21,"13"]}, TBN={"9":14,"11":17,"13":21};
+function readChord(s,i){
+  let p=LET[s[i++]],sh=0,fl=0,nat=false;
+  if(s[i]=="♮"){nat=true;i++}
+  while(!nat&&(s[i]=="#"||s[i]=="b")){if(s[i]=="#"){p++;sh++}else{p--;fl++}i++}
+  const c={root:p,d3:0,d5:0,s7:null,no:new Set(),t:[],bass:null,both:sh>0&&fl>0};
+  let paren=false;
+  const ten=(n,off,imp)=>{ if(imp){if(c.s7==null)c.s7=10;if(n!="9")c.t.push({d:"9",v:14});} c.t.push({d:n,v:TBN[n]+off}); };
+  for(;;){
+    const r=s.slice(i);let m; if(!r)break; const ch=r[0];
+    if(ch=="("){ if(/^\((no|omit)/.test(r)){i++;continue} paren=true;i++;continue}
+    if(ch==")"){paren=false;i++;continue}
+    if(paren&&(ch==","||ch==" ")){i++;continue}
+    if((m=/^(omit|no)/.exec(r))){const n=pick(r,m[0].length,["13","11","9","7","5","3","1","0"]);if(!n)return null;c.no.add(n);i+=m[0].length+n.length;continue}
+    if(r.startsWith("add")){let j=3,off=0;if("#+".includes(r[j]||"~")){off=1;j++}else if("b-".includes(r[j]||"~")){off=-1;j++}
+      const n=pick(r,j,["13","11","9","6","4","2"]);if(!n)return null;c.t.push({d:ADDT[n][1],v:ADDT[n][0]+off});i+=j+n.length;continue}
+    if(r.startsWith("aug")){c.d5++;i+=3;if(s[i]=="5")i++;continue}
+    if(r.startsWith("dim")||ch=="o"||ch=="°"){c.d3--;c.d5--;i+=r.startsWith("dim")?3:1;if(s[i]=="7"){c.s7=9;i++}continue}
+    if(r.startsWith("sus")){i+=3;const a=pick(s,i,["#4","+4","#2","+2","b2"]);if(a){c.d3+=a[1]=="4"?2:a=="b2"?-3:-1;i+=2}else if(s[i]=="2"){c.d3-=2;i++}else{c.d3++;if(s[i]=="4")i++}continue}
+    if((m=/^(maj|Maj|M|△|Δ)/.exec(r))){const n=pick(r,m[0].length,["13","11","9","7"]);
+      if(!n){if(m[0]=="M"){i++;continue}return null}
+      c.s7=11;if(n!="7"){const k=n=="9"?[14]:n=="11"?[14,17]:[14,21];k.forEach((v,x)=>c.t.push({d:["9","11","13"][n=="13"&&x==1?2:x],v}))}
+      i+=m[0].length+n.length;continue}
+    if(r.startsWith("min")){c.d3--;i+=3;continue}
+    if(ch=="m"){c.d3--;i++;continue}
+    if(ch=="ø"||ch=="Φ"||ch=="φ"){c.d3--;c.d5--;c.s7=10;i++;if(s[i]=="7")i++;continue}
+    if("+#-b".includes(ch)){
+      const off="+#".includes(ch)?1:-1,n=pick(r,1,["13","11","9","7","5"]);
+      if(!n){if(ch=="+"){c.d5++;i++;continue}return null}
+      if(n=="5")c.d5+=off;else if(n=="7"){c.s7=10+off}else ten(n,off,false);
+      i+=1+n.length;continue}
+    if(/\d/.test(ch)){
+      const n=pick(r,0,["13","11","9","7","6","5"]);if(!n)return null;
+      if(n=="5")c.no.add("3");else if(n=="6")c.s7=9;else if(n=="7")c.s7=10;else ten(n,0,!paren);
+      i+=n.length;continue}
+    break;
+  }
+  if(s[i]=="/"){const b=s[i+1];if(!(b in LET))return null;let q=LET[b];i+=2;while(s[i]=="#"||s[i]=="b"){q+=s[i]=="#"?1:-1;i++}c.bass=q}
+  return{c,i};
+}
+// 各度数を「比率」で定義し、素因数分解で 1D〜6D の基底 [2/1, 3/2, 5/4, 7/4, 11/4, 13/4] に厳密に分解する
+// （5リミットの純正律。ハーモニック時は 7th=7/4, 11th=11/4, 13th=13/4）
+const RAT=[[1,1],[16,15],[9,8],[6,5],[5,4],[4,3],[45,32],[3,2],[8,5],[5,3],[9,5],[15,8]];
+const PR=[3,5,7,11,13];  // 2D〜6D に対応する素数（基底 p/2 または p/4）
+function ratioToVec(n,d){
+  const ex=p=>{let e=0; while(n%p===0){n/=p;e++} while(d%p===0){d/=p;e--} return e;};
+  const e2=ex(2), ep=PR.map(ex);
+  if(n!==1||d!==1) throw new Error('13より大きい素数を含みます');
+  // 基底: 2D=3/2 → 2^-1·3,  3D=5/4 → 2^-2·5,  4D=7/4, 5D=11/4, 6D=13/4 → 2^-2·p
+  const v=[0,...ep];
+  v[0]=e2+ep[0]+2*(ep[1]+ep[2]+ep[3]+ep[4]);
+  return padV(v);
+}
+function semVec(k,harm){
+  if(harm){
+    if(k===17) return ratioToVec(11,4);   // 11th = 11/4
+    if(k===21) return ratioToVec(13,4);   // 13th = 13/4
+  }
+  const q=Math.floor(k/12), s=k-12*q;
+  let [n,d]=RAT[s];
+  if(harm){ if(s===10){n=7;d=4;} else if(s===6){n=7;d=5;} }   // 倍音列: 7度=7/4、増4度・減5度=7/5
+  return ratioToVec(n*Math.pow(2,Math.max(q,0)), d*Math.pow(2,Math.max(-q,0)));
+}
+function chordToState(name,harm){
+  const s=nrm(name.trim()); if(!s||!(s[0] in LET)) return null;
+  const r=readChord(s,0); if(!r||r.i<s.length) return null;
+  const c=r.c, n=c.no, K=new Set();
+  if(!(c.both&&c.bass!=null)){
+    if(!n.has("1"))K.add(0); if(!n.has("3"))K.add(4+c.d3); if(!n.has("5"))K.add(7+c.d5);
+    if(c.s7!=null&&!n.has("7"))K.add(c.s7);
+    c.t.forEach(x=>{if(!n.has(x.d))K.add(x.v)});
+  }
+  const pc=((c.root%12)+12)%12, oq=Math.floor(c.root/12);
+  const root=semVec(pc,false); root[0]+=oq;
+  const notes=[...K].filter(k=>k>=0).sort((a,b)=>a-b).map(k=>({v:semVec(k,harm),m:false}));
+  if(c.bass!=null){ const k=(((c.bass-c.root)%12)+12)%12; const bv=semVec(k,harm); bv[0]-=1; if(!notes.some(o=>o.v.every((a,i)=>a===bv[i]))) notes.unshift({v:bv,m:false}); }
+  return {root:padV(root),notes};
+}
+function applyChordName(){
+  const st=chordToState($('cName').value,$('cHarm').checked), m=$('cMsg');
+  if(!st){ m.textContent='未対応の表記です'; return null; }
+  m.textContent=''; return st;
+}
+$('cApply').onclick=()=>{ const st=applyChordName(); if(!st) return; S.root=st.root; S.notes=st.notes; buildNotesTable(); render(); };
+$('cAdd').onclick=()=>{ const st=applyChordName(); if(!st) return; S.prog.push({name:$('cName').value.trim(),root:st.root,notes:st.notes,beats:+$('cBeats').value}); buildProg(); render(); };
+$('cName').addEventListener('keydown',e=>{ if(e.key==='Enter') $('cApply').click(); });
+$('cSeqBtn').onclick=()=>{
+  const harm=$('cHarm').checked, beats=+$('cBeats').value, out=[], bad=[];
+  nrm($('cSeq').value).split(/[\s|｜]+/).filter(Boolean).forEach(tok=>{
+    if(tok==='='){ if(out.length) out[out.length-1].beats+=beats; return; }
+    if(tok==='%'){ if(out.length){ const l=out[out.length-1]; out.push({name:l.name,root:l.root.slice(),notes:clone(l.notes),beats}); } return; }
+    if(tok==='_'||/^N\.?C\.?$/.test(tok)){ out.push({name:tok,root:padV([]),notes:[],beats}); return; }
+    const st=chordToState(tok,harm); if(!st){ bad.push(tok); return; }
+    out.push({name:tok,root:st.root,notes:st.notes,beats});
+  });
+  if(!out.length){ $('cMsg').textContent='変換できるコードがありません'; return; }
+  S.prog=out; buildProg(); render();
+  $('cMsg').textContent=out.length+'個に変換'+(bad.length?'（未対応: '+bad.join(' ')+'）':'');
+};
+(function(){
+  "no1 no3 no5 b5 #5 b9 #9 #11 b13 add2 add4 add6 add9 add11 add13 sus2 sus4 sus#4 sus#2 susb2".split(" ").forEach(q=>{
+    const b=document.createElement('button'); b.textContent=q; b.style.cssText='font-size:11px;padding:1px 5px';
+    b.onclick=()=>{ const cur=$('cName').value.trim()||'C'; $('cName').value=cur+q; $('cApply').click(); };
+    $('cParts').appendChild(b);
+  });
+})();
+(function(){
+  "m dim aug sus2 sus4 ø 5 6 7 M7 m7 dim7 9 M9 11 13 add9 add11 7b9 7#9 7#11 7b13 m7b5 7sus4 6sus2 sus#4 7sus#4 M7sus#4 9sus#4 9sus4 13sus#4".split(" ").forEach(q=>{
+    const b=document.createElement('button'); b.textContent=q; b.style.cssText='font-size:11px;padding:1px 5px';
+    b.onclick=()=>{ const r=(nrm($('cName').value).match(/^[A-G][#b]*/)||['C'])[0]; $('cName').value=r+q; $('cApply').click(); };
+    $('cTypes').appendChild(b);
+  });
+})();
+
 /* ---------- コード進行 ---------- */
 let progTimers=[], progPlaying=false, progBackup=null;
 const clone=o=>JSON.parse(JSON.stringify(o));
-let shiftDim=3;
-const dimSelHTML=()=>`<select class="sd" title="動かす次元">${Array.from({length:NDIM},(_,i)=>`<option value="${i+1}" ${i+1===shiftDim?'selected':''}>${i+1}D</option>`).join('')}</select>`;
-function wireDimSel(root){ root.querySelectorAll('select.sd').forEach(el=>el.addEventListener('change',()=>{ shiftDim=+el.value; document.querySelectorAll('select.sd').forEach(o=>o.value=shiftDim); })); }
 function padV(v){ return v.concat(Array(NDIM).fill(0)).slice(0,NDIM); }
 function loadChord(c){ S.root=c.root.slice(); S.notes=clone(c.notes); buildNotesTable(); render(); }
 function showPlaying(c,i){ if($('vProg').checked){ progActive=i; render(); } else loadChord(c); }
@@ -703,17 +835,9 @@ function buildProg(){
   const box=$('prog'); box.innerHTML='';
   S.prog.forEach((c,i)=>{
     const d=document.createElement('div'); d.className='pi'; d.dataset.i=i;
-    d.innerHTML=`<b class="pnum">${i+1}.${c.name?' '+c.name.replace(/[<&]/g,''):''}</b> <select class="pb">${[1,2,3,4,6,8].map(b=>`<option value="${b}" ${b===c.beats?'selected':''}>${b}拍</option>`).join('')}</select> <small>根<span class="rt">${ratioText(c.root)}</span>・${c.notes.filter(o=>!o.m).length}音</small> <button data-a="load">読込</button><button data-a="upd" title="現在の表示で上書き">更新</button><button data-a="up" title="進行内で前へ">▲</button><button data-a="dn" title="進行内で後ろへ">▼</button><button data-a="del" title="削除">✕</button>`;
+    d.innerHTML=`<input class="pn" type="text" value="${c.name.replace(/"/g,'&quot;')}"> <select class="pb">${[1,2,3,4,6,8].map(b=>`<option value="${b}" ${b===c.beats?'selected':''}>${b}拍</option>`).join('')}</select> <small>根${ratioText(c.root)}・${c.notes.filter(o=>!o.m).length}音</small> <button data-a="load">読込</button><button data-a="upd" title="現在の表示で上書き">更新</button><button data-a="up">↑</button><button data-a="dn">↓</button><button data-a="del">✕</button>`;
+    d.querySelector('.pn').addEventListener('input',e=>{c.name=e.target.value; if($('vProg').checked) render();});
     d.querySelector('.pb').addEventListener('change',e=>{c.beats=+e.target.value;});
-    c.root=padV(c.root);
-    const g=document.createElement('div'); g.className='rg';
-    g.innerHTML=c.root.map((a,k)=>`<label><span>${k+1}D</span><input type="number" step="1" value="${a}" data-k="${k}"></label>`).join('');
-    g.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{
-      c.root[+inp.dataset.k]=Math.round(+inp.value)||0;
-      d.querySelector('.rt').textContent=ratioText(c.root);
-      render();
-    }));
-    d.appendChild(g);
     d.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
       const a=b.dataset.a;
       if(a==='load') loadChord(c);
@@ -724,13 +848,33 @@ function buildProg(){
     box.appendChild(d);
   });
 }
-document.querySelectorAll('#progShift [data-ps]').forEach(b=>b.addEventListener('click',()=>{
-  const [k,v]=b.dataset.ps.split(':'); const idx=k==='s'?shiftDim-1:+k, sft=+v;
-  S.prog.forEach(c=>{ c.root=padV(c.root); c.root[idx]+=sft; });
-  buildProg(); render();
-}));
-$('pAdd').onclick=()=>{ S.prog.push({name:'',root:S.root.slice(),notes:clone(S.notes),beats:2}); buildProg(); render(); };
-function markChord(i){ document.querySelectorAll('#prog .pi').forEach((d,k)=>d.classList.toggle('on',k===i)); $('pStat').textContent=i>=0&&S.prog[i]?(i+1)+' / '+S.prog.length+(S.prog[i].name?'：'+S.prog[i].name:''):''; }
+const CTYPES=[
+ ['M',[[],[0,0,1],[0,1]]],['m',[[],[0,1,-1],[0,1]]],['dim',[[],[0,1,-1],[0,2,-2]]],['aug',[[],[0,0,1],[0,0,2]]],
+ ['sus2',[[],[-1,2],[0,1]]],['sus4',[[],[1,-1],[0,1]]],['5',[[],[0,1]]],
+ ['6',[[],[0,0,1],[0,1],[1,-1,1]]],['m6',[[],[0,1,-1],[0,1],[1,-1,1]]],
+ ['7',[[],[0,0,1],[0,1],[0,2,-1]]],['7(4:5:6:7)',[[],[0,0,1],[0,1],[0,0,0,1]]],['M7',[[],[0,0,1],[0,1],[0,1,1]]],
+ ['m7',[[],[0,1,-1],[0,1],[0,2,-1]]],['mM7',[[],[0,1,-1],[0,1],[0,1,1]]],['dim7',[[],[0,1,-1],[0,2,-2],[1,-1,1]]],['m7b5',[[],[0,1,-1],[0,2,-2],[0,2,-1]]],
+ ['aug7',[[],[0,0,1],[0,0,2],[0,2,-1]]],['7sus4',[[],[1,-1],[0,1],[0,2,-1]]],['M7sus4',[[],[1,-1],[0,1],[0,1,1]]],
+ ['add9',[[],[0,0,1],[0,1],[0,2]]],['madd9',[[],[0,1,-1],[0,1],[0,2]]],
+ ['9',[[],[0,0,1],[0,1],[0,2,-1],[0,2]]],['M9',[[],[0,0,1],[0,1],[0,1,1],[0,2]]],['m9',[[],[0,1,-1],[0,1],[0,2,-1],[0,2]]],
+ ['11',[[],[0,0,1],[0,1],[0,2,-1],[0,2],[2,-1]]],['13',[[],[0,0,1],[0,1],[0,2,-1],[0,2],[2,-1,1]]],
+ ['7b9',[[],[0,0,1],[0,1],[0,2,-1],[2,-1,-1]]],['7#9',[[],[0,0,1],[0,1],[0,2,-1],[1,1,-1]]],
+ ['7#11',[[],[0,0,1],[0,1],[0,2,-1],[0,2,1]]],['7b13',[[],[0,0,1],[0,1],[0,2,-1],[2,0,-1]]],['7b5',[[],[0,0,1],[-1,2,1],[0,2,-1]]]
+];
+CTYPES.forEach(([n,vs])=>{
+  const b=document.createElement('button'); b.textContent=n; b.style.fontSize='12px'; b.style.padding='2px 7px';
+  b.title=vs.map(v=>ratioText(padV(v))).join(' : ');
+  b.onclick=()=>{
+    const notes=vs.map(v=>({v:padV(v),m:false}));
+    if($('ctAdd').checked){ S.prog.push({name:n,root:S.root.slice(),notes:clone(notes),beats:2}); buildProg(); render(); }
+    else { S.notes=notes; buildNotesTable(); render(); }
+    $('ctInfo').textContent=n+'： '+vs.map(v=>ratioText(padV(v))).join('  ');
+    if($('ctSnd').checked){ stopProg(true); stopAll(); ac=ac||new (window.AudioContext||window.webkitAudioContext)(); scheduleChord(S.root,notes,ac.currentTime+.02,1.6); }
+  };
+  $('ctypes').appendChild(b);
+});
+$('pAdd').onclick=()=>{ S.prog.push({name:'和音'+(S.prog.length+1),root:S.root.slice(),notes:clone(S.notes),beats:2}); buildProg(); render(); };
+function markChord(i){ document.querySelectorAll('#prog .pi').forEach((d,k)=>d.classList.toggle('on',k===i)); $('pStat').textContent=i>=0&&S.prog[i]?(i+1)+' / '+S.prog.length+'：'+S.prog[i].name:''; }
 function stopProg(restore){
   progTimers.forEach(clearTimeout); progTimers=[];
   if(progPlaying){
@@ -758,12 +902,17 @@ $('pPlay').onclick=()=>{
   startCycle();
 };
 $('pStop').onclick=()=>stopProg(true);
+(function(){
+  const mkC=(name,root,minor)=>({name,root:padV(root),notes:[padV([]),padV(minor?[0,1,-1]:[0,0,1]),padV([0,1])].map(v=>({v,m:false})),beats:2});
+  const PP={
+    'I–IV–V–I':[()=>mkC('I',[]),()=>mkC('IV',[1,-1]),()=>mkC('V',[0,1]),()=>mkC('I',[])],
+    'I–vi–IV–V':[()=>mkC('I',[]),()=>mkC('vi',[1,-1,1],true),()=>mkC('IV',[1,-1]),()=>mkC('V',[0,1])]
+  };
+  Object.entries(PP).forEach(([n,fs])=>{ const b=document.createElement('button'); b.textContent=n; b.style.fontSize='12px'; b.onclick=()=>{ S.prog=fs.map(f=>f()); buildProg(); render(); }; $('progPresets').appendChild(b); });
+})();
 
-document.querySelectorAll('.dsel').forEach(e=>{ e.innerHTML=dimSelHTML(); });
-wireDimSel(document);
-document.querySelectorAll('#rootShift [data-rs]').forEach(b=>b.addEventListener('click',()=>{ S.root[shiftDim-1]+=+b.dataset.rs; buildNotesTable(); render(); }));
 buildPresets(); buildScoreChecks(); buildProg();
-setNotes([]);
+setNotes(PRESETS['0D〜13D（各1つ）']);
 </script>
 </body>
 </html>
