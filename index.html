@@ -130,7 +130,7 @@ svg text{font-family:inherit}
   <div class="row">
     <button class="primary" id="play">▶ Play</button>
     <button id="stop">■ Stop</button>
-    <select id="wave"><option>sine</option><option>triangle</option><option>square</option><option>sawtooth</option></select>
+    <button id="beep" title="440Hz の確認音">テスト音</button> <span class="hint" id="audioSt"></span> <select id="wave"><option>sine</option><option>triangle</option><option>square</option><option>sawtooth</option></select>
   </div>
 
   <h2>書き出し</h2>
@@ -689,10 +689,32 @@ $('dlSvg').onclick=async()=>{
 
 /* ---------- 再生 ---------- */
 let ac=null, playing=[];
+let acOut=null, unlocked=false;
+function ensureAC(){
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    acOut=ac.createGain(); acOut.gain.value=.9;
+    const k=ac.createDynamicsCompressor(); acOut.connect(k); k.connect(ac.destination);
+    ac.onstatechange=()=>showAudioState();
+  }
+  // iOS のマナーモード対策：無音の <audio> を一度再生して再生カテゴリにする
+  if(!unlocked){ unlocked=true; try{
+    const a=document.createElement('audio'); a.setAttribute('playsinline',''); a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; a.play().catch(()=>{});
+  }catch(e){} }
+  if(ac.state!=='running'){ try{ ac.resume(); }catch(e){} }
+  showAudioState();
+  return ac;
+}
+function showAudioState(){ const e=$('audioSt'); if(e&&ac) e.textContent='音声: '+ac.state+(ac.state==='running'?'':'（鳴らないときは画面をタップ／消音スイッチを確認）'); }
+// 音声が使える状態になってから鳴らす
+function whenAudio(fn){ ensureAC(); if(ac.state==='running') fn(); else { let done=false; const go=()=>{ if(done) return; done=true; showAudioState(); fn(); }; ac.resume().then(go,go); setTimeout(go,400); } }
 function stopAll(){ playing.forEach(n=>{try{n.g.gain.cancelScheduledValues(ac.currentTime);n.g.gain.setTargetAtTime(0,ac.currentTime,.03);n.o.stop(ac.currentTime+.2);}catch(e){}}); playing=[]; }
 $('stop').onclick=stopAll;
 function baseFund(){ return parseFloat($('fund').value)||261.6255653006; }
 function scheduleChord(rootV, noteList, t0, dur){
+  try{ return scheduleChord0(rootV,noteList,t0,dur); }catch(e){ const s=$('audioSt'); if(s) s.textContent='音声エラー: '+(e&&e.message||e); console.error(e); }
+}
+function scheduleChord0(rootV, noteList, t0, dur){
   const snd=noteList.filter(o=>!o.m), n=snd.length||1, base=baseFund()*Math.pow(2,pitchOf(rootV));
   snd.forEach(({v})=>{
     const f=base*Math.pow(2,pitchOf(v)); if(f<15||f>12000) return;
@@ -701,14 +723,14 @@ function scheduleChord(rootV, noteList, t0, dur){
     const amp=.22/Math.sqrt(n), end=t0+dur;
     g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(amp,t0+.03);
     g.gain.setValueAtTime(amp,Math.max(t0+.05,end-.18)); g.gain.linearRampToValueAtTime(0,end);
-    o.connect(g).connect(ac.destination); o.start(t0); o.stop(end+.05);
+    o.connect(g); g.connect(acOut||ac.destination); o.start(t0); o.stop(end+.05);
     playing.push({o,g});
   });
 }
+$('beep').onclick=()=>{ whenAudio(()=>{ try{ const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+.03; o.frequency.value=440; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.2,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.6); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+.65); showAudioState(); }catch(e){ $('audioSt').textContent='音声エラー: '+e.message; } }); };
 $('play').onclick=()=>{
   stopProg(true); stopAll();
-  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-  scheduleChord(S.root,S.notes,ac.currentTime,2.4);
+  whenAudio(()=>scheduleChord(S.root,S.notes,ac.currentTime+.03,2.4));
 };
 
 
@@ -789,7 +811,7 @@ function chordToState(name,harm){
     c.t.forEach(x=>{if(!n.has(x.d))K.add(x.v)});
   }
   const pc=((c.root%12)+12)%12, oq=Math.floor(c.root/12);
-  const root=semVec(pc,false); root[0]+=oq;
+  const root=semVec(pc,harm); root[0]+=oq;
   const notes=[...K].filter(k=>k>=0).sort((a,b)=>a-b).map(k=>({v:semVec(k,harm),m:false}));
   if(c.bass!=null){ const k=(((c.bass-c.root)%12)+12)%12; const bv=semVec(k,harm); bv[0]-=1; if(!notes.some(o=>o.v.every((a,i)=>a===bv[i]))) notes.unshift({v:bv,m:false}); }
   return {root:padV(root),notes};
@@ -874,7 +896,7 @@ CTYPES.forEach(([n,vs])=>{
     if($('ctAdd').checked){ S.prog.push({name:n,root:S.root.slice(),notes:clone(notes),beats:2}); buildProg(); render(); }
     else { S.notes=notes; buildNotesTable(); render(); }
     $('ctInfo').textContent=n+'： '+vs.map(v=>ratioText(padV(v))).join('  ');
-    if($('ctSnd').checked){ stopProg(true); stopAll(); ac=ac||new (window.AudioContext||window.webkitAudioContext)(); scheduleChord(S.root,notes,ac.currentTime+.02,1.6); }
+    if($('ctSnd').checked){ stopProg(true); stopAll(); whenAudio(()=>scheduleChord(S.root,notes,ac.currentTime+.03,1.6)); }
   };
   $('ctypes').appendChild(b);
 });
@@ -902,9 +924,8 @@ function startCycle(){
 $('pPlay').onclick=()=>{
   if(!S.prog.length){ $('pStat').textContent='和音を追加してください'; return; }
   stopProg(true); stopAll();
-  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
   progBackup={root:S.root.slice(),notes:clone(S.notes)}; progPlaying=true;
-  startCycle();
+  whenAudio(()=>{ if(progPlaying) startCycle(); });
 };
 $('pStop').onclick=()=>stopProg(true);
 (function(){
