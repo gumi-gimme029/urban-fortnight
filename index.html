@@ -281,7 +281,9 @@ function drawSVG(){
     });
   }
   const ps=notes.map(n=>n.p).concat([0]);
-  const pmin=Math.min(...ps), pmax=Math.max(...ps);
+  let pmin=Math.min(...ps), pmax=Math.max(...ps);
+  const own={pmin,pmax};
+  if(PV&&PV.pmin!=null){ pmin=PV.pmin; pmax=PV.pmax; }
   const margin=Math.max(70,.5*u);
   const top=margin, Y=p=>top+(pmax-p)*u;
   const H=top+(pmax-pmin)*u+margin+90;
@@ -506,7 +508,7 @@ function drawSVG(){
   });
   if(S.root.some(a=>a)||PV) o.push(`<text x="${bx}" y="26" font-size="12" fill="${P.sub}">根音 ${ratioText(S.root)}（${fund.toFixed(2)} Hz）${vecLabel(S.root)}</text>`);
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${Wtot}" height="${H}" viewBox="0 0 ${Wtot} ${H}">${o.join('')}</svg>`;
-  return {svg,Wtot,H,fund};
+  return {svg,Wtot,H,fund,pmin:own.pmin,pmax:own.pmax};
 }
 let progActive=-1;
 function render(){
@@ -514,8 +516,11 @@ function render(){
   let r, svg;
   if($('vProg').checked && S.prog.length){
     const sr=S.root, sn=S.notes, parts=[]; let X=0, Hm=0;
+    // 1回目：各和音の音域を調べ、2回目：全和音で同じ縦位置（1/1 の線が揃う）にして描く
+    let gmin=1e9, gmax=-1e9;
+    S.prog.forEach((c,i)=>{ S.root=c.root; S.notes=c.notes; PV={key:false,pmin:null}; const d=drawSVG(); gmin=Math.min(gmin,d.pmin); gmax=Math.max(gmax,d.pmax); });
     S.prog.forEach((c,i)=>{
-      S.root=c.root; S.notes=c.notes; PV={key:i===0&&vKey.checked};
+      S.root=c.root; S.notes=c.notes; PV={key:i===0&&vKey.checked,pmin:gmin,pmax:gmax};
       const d=drawSVG(); parts.push({d,c,i,X}); X+=d.Wtot; Hm=Math.max(Hm,d.H);
     });
     S.root=sr; S.notes=sn; PV=null;
@@ -818,7 +823,7 @@ $('cSeqBtn').onclick=()=>{
   });
 })();
 (function(){
-  "m dim aug sus2 sus4 ø 5 6 7 M7 m7 dim7 9 M9 11 13 add9 add11 7b9 7#9 7#11 7b13 m7b5 7sus4 6sus2 sus#4 7sus#4 M7sus#4 9sus#4 9sus4 13sus#4".split(" ").forEach(q=>{
+  "m dim aug susb2 sus#2 sus#5 susb5 7susb2 7sus2 M7sus2 M7sus4 9sus2 sus2 sus4 ø 5 6 7 M7 m7 dim7 9 M9 11 13 add9 add11 7b9 7#9 7#11 7b13 m7b5 7sus4 6sus2 sus#4 7sus#4 M7sus#4 9sus#4 9sus4 13sus#4".split(" ").forEach(q=>{
     const b=document.createElement('button'); b.textContent=q; b.style.cssText='font-size:11px;padding:1px 5px';
     b.onclick=()=>{ const r=(nrm($('cName').value).match(/^[A-G][#b]*/)||['C'])[0]; $('cName').value=r+q; $('cApply').click(); };
     $('cTypes').appendChild(b);
